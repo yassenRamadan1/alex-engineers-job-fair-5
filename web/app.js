@@ -47,6 +47,7 @@
         Participating: "شركة مشاركة",
       },
       viewOnPortal: "صفحة الشركة على موقع النقابة",
+      viewOnPortalShort: "موقع النقابة",
       factExperience: "الخبرة المطلوبة",
       factField: "التخصص / المجال",
       factDepartment: "القسم / الإدارة",
@@ -62,6 +63,7 @@
       otherRolesTitle: "وظائف أخرى في",
       allCompanyRolesCount: (n) => `${n} وظيفة`,
       makeCvFitBtn: "طوّر الـ CV لهذه الوظيفة",
+      makeCvFitBtnMobile: "طوّر الـ CV للوظيفة",
       cvDrawerTitle: "طوّر الـ CV ليناسب الوظيفة",
       cvDrawerSub: "تحليل ذكي عبر OCR + Google Gemini لمطابقة سيرتك الذاتية مع هذه الوظيفة",
       cvApiKeyLabel: "مفتاح Google Gemini API",
@@ -154,6 +156,7 @@
         Participating: "Participating",
       },
       viewOnPortal: "View Company on Syndicate Portal",
+      viewOnPortalShort: "Portal",
       factExperience: "Required Experience",
       factField: "Engineering Field",
       factDepartment: "Department",
@@ -169,6 +172,7 @@
       otherRolesTitle: "More open roles at",
       allCompanyRolesCount: (n) => `${n} roles`,
       makeCvFitBtn: "Make My CV Fit This Position",
+      makeCvFitBtnMobile: "Tailor My CV",
       cvDrawerTitle: "Make My CV Fit This Position",
       cvDrawerSub: "Local OCR extraction + Google Gemini analysis tailored to this role",
       cvApiKeyLabel: "Google Gemini API Key",
@@ -292,6 +296,8 @@
     detailPane: document.getElementById("detailPane"),
     jobDetailContent: document.getElementById("jobDetailContent"),
     mobileBackBtn: document.getElementById("mobileBackBtn"),
+    mobileDetailCompany: document.getElementById("mobileDetailCompany"),
+    mobileDetailFooter: document.getElementById("mobileDetailFooter"),
     // CV Tailor Drawer elements
     cvDrawerBackdrop: document.getElementById("cvDrawerBackdrop"),
     cvDrawer: document.getElementById("cvDrawer"),
@@ -650,7 +656,14 @@
                 <span class="tier-badge tier-${escapeHtml(comp.partner_tier)}">${escapeHtml(tierLabel)}</span>
               </div>
             </div>
-            <h3 class="card-title" dir="${detectDir(pos.title)}">${escapeHtml(pos.title)}</h3>
+            <div class="card-title-row">
+              <h3 class="card-title" dir="${detectDir(pos.title)}">${escapeHtml(pos.title)}</h3>
+              <span class="card-chevron" aria-hidden="true">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                  <polyline points="9 18 15 12 9 6"></polyline>
+                </svg>
+              </span>
+            </div>
             <div class="card-meta">
               <span class="meta-pill ${expPillClass}">
                 ${expActive && expMatch === "exact" ? '<span aria-hidden="true">✓</span> ' : ""}${bidiSpan(expText)}
@@ -843,6 +856,37 @@
     `;
 
     el.jobDetailContent.scrollTop = 0;
+
+    if (el.mobileDetailCompany) {
+      el.mobileDetailCompany.innerHTML = bidiSpan(comp.name);
+    }
+    if (el.mobileDetailFooter) {
+      el.mobileDetailFooter.innerHTML = `
+        <button type="button" class="btn-primary" id="mobileOpenCvTailorBtn">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+            <polyline points="14 2 14 8 20 8"></polyline>
+            <line x1="9" y1="15" x2="15" y2="15"></line>
+            <line x1="12" y1="12" x2="12" y2="18"></line>
+          </svg>
+          <span>${escapeHtml(t("makeCvFitBtnMobile"))}</span>
+        </button>
+        <a
+          href="${escapeHtml(comp.source_url)}"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="btn-secondary"
+          id="mobilePortalLinkBtn"
+        >
+          <span>${escapeHtml(t("viewOnPortalShort"))}</span>
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path>
+            <polyline points="15 3 21 3 21 9"></polyline>
+            <line x1="10" y1="14" x2="21" y2="3"></line>
+          </svg>
+        </a>
+      `;
+    }
   }
 
   let lastResults = [];
@@ -875,16 +919,26 @@
     render();
   }
 
+  function syncBodyScrollLock() {
+    const anyOverlayOpen =
+      el.detailPane.classList.contains("mobile-open") ||
+      !el.cvDrawer.classList.contains("hidden") ||
+      !el.aboutDrawer.classList.contains("hidden");
+    const val = anyOverlayOpen ? "hidden" : "";
+    document.documentElement.style.overflow = val;
+    document.body.style.overflow = val;
+  }
+
   function openMobileDetail() {
     if (window.innerWidth <= 960) {
       el.detailPane.classList.add("mobile-open");
-      document.body.style.overflow = "hidden";
+      syncBodyScrollLock();
     }
   }
 
   function closeMobileDetail() {
     el.detailPane.classList.remove("mobile-open");
-    document.body.style.overflow = "";
+    syncBodyScrollLock();
   }
 
   // Event Listeners
@@ -989,6 +1043,26 @@
     Analytics.track("filters_reset", { trigger: "empty_state" });
   });
   el.mobileBackBtn.addEventListener("click", closeMobileDetail);
+
+  if (el.mobileDetailFooter) {
+    el.mobileDetailFooter.addEventListener("click", (e) => {
+      if (e.target.closest("#mobileOpenCvTailorBtn")) {
+        openCvDrawer();
+        return;
+      }
+      if (e.target.closest("#mobilePortalLinkBtn")) {
+        const active = getActiveEntry();
+        if (active) {
+          Analytics.track("company_portal_click", {
+            company_name: active.comp.name,
+            partner_tier: active.comp.partner_tier,
+            position_title: active.pos.title,
+            url: active.comp.source_url,
+          });
+        }
+      }
+    });
+  }
 
   // Select job card in list
   el.jobList.addEventListener("click", (e) => {
@@ -1296,7 +1370,7 @@
 
     el.cvDrawerBackdrop.classList.remove("hidden");
     el.cvDrawer.classList.remove("hidden");
-    document.body.style.overflow = "hidden";
+    syncBodyScrollLock();
     Analytics.track("cv_tailor_open", {
       position_title: active.pos.title,
       company_name: active.comp.name,
@@ -1307,9 +1381,7 @@
   function closeCvDrawer() {
     el.cvDrawerBackdrop.classList.add("hidden");
     el.cvDrawer.classList.add("hidden");
-    if (!el.detailPane.classList.contains("mobile-open")) {
-      document.body.style.overflow = "";
-    }
+    syncBodyScrollLock();
   }
 
   function fileToBase64(file) {
@@ -2218,19 +2290,14 @@ ${langInstruction}`;
     renderAboutDrawer();
     el.aboutDrawerBackdrop.classList.remove("hidden");
     el.aboutDrawer.classList.remove("hidden");
-    document.body.style.overflow = "hidden";
+    syncBodyScrollLock();
     Analytics.track("about_open", { trigger, lang: state.lang });
   }
 
   function closeAboutDrawer() {
     el.aboutDrawerBackdrop.classList.add("hidden");
     el.aboutDrawer.classList.add("hidden");
-    if (
-      !el.detailPane.classList.contains("mobile-open") &&
-      el.cvDrawer.classList.contains("hidden")
-    ) {
-      document.body.style.overflow = "";
-    }
+    syncBodyScrollLock();
   }
 
   if (el.openAboutNavBtn) {

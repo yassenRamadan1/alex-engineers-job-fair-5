@@ -53,6 +53,7 @@ html {
   font-size: 16px;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+  overflow-x: clip;
 }
 
 html[lang="ar"] body {
@@ -69,6 +70,9 @@ body {
   color: var(--ink-primary);
   line-height: 1.55;
   min-height: 100vh;
+  min-height: 100dvh;
+  overflow-x: clip;
+  -webkit-tap-highlight-color: rgba(12, 170, 65, 0.12);
 }
 
 button,
@@ -419,7 +423,15 @@ select {
 }
 
 /* Start Column: Job Feed */
+.job-list-pane {
+  min-width: 0;
+  width: 100%;
+  max-width: 100%;
+}
+
 .job-list {
+  min-width: 0;
+  width: 100%;
   display: flex;
   flex-direction: column;
   gap: 10px;
@@ -427,6 +439,9 @@ select {
 
 .job-card {
   width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  overflow: hidden;
   text-align: start;
   background: var(--bg-surface);
   border: 1px solid var(--border-light);
@@ -457,6 +472,8 @@ select {
 }
 
 .card-top {
+  min-width: 0;
+  width: 100%;
   display: flex;
   align-items: center;
   gap: 10px;
@@ -530,8 +547,20 @@ select {
   color: var(--tier-silver-ink);
 }
 
+.card-title-row {
+  min-width: 0;
+  width: 100%;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+}
+
 .card-title {
   margin: 0;
+  min-width: 0;
+  flex: 1;
+  overflow-wrap: break-word;
   font-size: 1rem;
   font-weight: 700;
   color: var(--ink-primary);
@@ -541,6 +570,8 @@ select {
 }
 
 .card-meta {
+  min-width: 0;
+  width: 100%;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -549,6 +580,8 @@ select {
 
 .meta-pill {
   display: inline-flex;
+  max-width: 100%;
+  overflow-wrap: break-word;
   align-items: center;
   gap: 4px;
   padding: 3px 9px;
@@ -607,7 +640,9 @@ select {
   flex-direction: column;
 }
 
-.mobile-detail-bar {
+.mobile-detail-bar,
+.mobile-detail-footer,
+.card-chevron {
   display: none;
 }
 
@@ -876,92 +911,6 @@ select {
   margin: 0 0 18px;
   font-size: 0.9rem;
   color: var(--ink-secondary);
-}
-
-/* ==========================================================================
-   Responsive (Tablet & Mobile)
-   ========================================================================== */
-
-@media (max-width: 960px) {
-  .search-bar {
-    grid-template-columns: 1fr;
-  }
-
-  .segment-divider {
-    width: auto;
-    height: 1px;
-    margin-block: 0;
-    margin-inline: 14px;
-  }
-
-  .workspace {
-    grid-template-columns: 1fr;
-    padding-top: 14px;
-  }
-
-  /* Slide-over mobile detail drawer */
-  .job-detail-pane {
-    position: fixed;
-    inset: 0;
-    top: 0;
-    max-height: 100vh;
-    border-radius: 0;
-    border: 0;
-    z-index: 60;
-    transform: translateY(100%);
-    opacity: 0;
-    pointer-events: none;
-    transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease;
-  }
-
-  .job-detail-pane.mobile-open {
-    transform: translateY(0);
-    opacity: 1;
-    pointer-events: auto;
-  }
-
-  .mobile-detail-bar {
-    display: flex;
-    align-items: center;
-    padding: 12px 16px;
-    border-bottom: 1px solid var(--border-light);
-    background: var(--bg-surface);
-    flex-shrink: 0;
-  }
-
-  .mobile-back-btn {
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    border: 0;
-    background: transparent;
-    color: var(--ink-primary);
-    font-size: 0.92rem;
-    font-weight: 700;
-    cursor: pointer;
-    padding: 4px 2px;
-  }
-
-  html[dir="ltr"] .back-arrow {
-    transform: rotate(180deg);
-  }
-}
-
-@media (max-width: 600px) {
-  .event-pill {
-    display: none;
-  }
-
-  .header-inner,
-  .search-inner,
-  .workspace {
-    padding-inline: 14px;
-  }
-
-  .detail-header,
-  .detail-body {
-    padding-inline: 16px;
-  }
 }
 
 /* ==========================================================================
@@ -1546,16 +1495,6 @@ html[dir="rtl"] .cv-drawer {
   color: var(--gd-green-dark);
 }
 
-@media (max-width: 540px) {
-  .api-key-row {
-    grid-template-columns: 1fr;
-  }
-
-  .report-score-card {
-    flex-direction: column;
-    align-items: flex-start;
-  }
-}
 
 /* ==========================================================================
    Creator Fingerprint Footer & About Me Drawer
@@ -1958,14 +1897,492 @@ a.proj-name:hover {
   margin-bottom: 5px;
 }
 
-@media (max-width: 600px) {
-  .about-hero {
-    flex-direction: column;
-    text-align: center;
+/* ==========================================================================
+   Unified Responsive Adaptation (Tablet & Mobile — Touch-First, Thumb-Friendly)
+   Placed at end of stylesheet so mobile overrides ALWAYS win the cascade.
+   ========================================================================== */
+
+@media (max-width: 960px) {
+  .search-band {
+    padding-block: 12px 10px;
   }
 
-  .about-stats-row {
+  .search-inner {
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  /* Compact 2-row Glassdoor mobile filter bar: minmax(0, 1fr) prevents <select> stretch */
+  .search-bar {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-areas:
+      "query query"
+      "field exp";
+    gap: 8px;
+    border: 0;
+    background: transparent;
+    border-radius: 0;
+    width: 100%;
+    max-width: 100%;
+  }
+
+  .search-bar:focus-within {
+    border-color: transparent;
+    box-shadow: none;
+  }
+
+  .segment-divider {
+    display: none;
+  }
+
+  .segment-query {
+    grid-area: query;
+  }
+
+  .segment-field {
+    grid-area: field;
+  }
+
+  .segment-exp {
+    grid-area: exp;
+  }
+
+  .search-segment {
+    min-width: 0;
+    max-width: 100%;
+    overflow: hidden;
+    background: var(--bg-surface);
+    border: 1.5px solid var(--border-medium);
+    border-radius: var(--radius-md);
+    padding: 8px 11px;
+    min-height: 46px;
+    justify-content: center;
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+  }
+
+  .search-segment:focus-within {
+    border-color: var(--gd-green);
+    box-shadow: var(--shadow-focus);
+  }
+
+  .segment-query {
+    flex-direction: row;
+    align-items: center;
+    gap: 8px;
+    padding: 0 12px;
+    min-height: 46px;
+  }
+
+  .segment-query .segment-label {
+    margin: 0;
+    flex-shrink: 0;
+  }
+
+  .segment-query .segment-label span {
+    display: none;
+  }
+
+  .segment-query .input-wrap,
+  .select-wrap {
+    flex: 1;
+    min-width: 0;
+    width: 100%;
+  }
+
+  /* Prevent iOS Safari auto-zoom on focus (16px minimum on text inputs) */
+  .segment-input {
+    font-size: 1rem;
+    min-height: 30px;
+    min-width: 0;
+    width: 100%;
+  }
+
+  .segment-select {
+    font-size: 0.9rem;
+    min-height: 28px;
+    min-width: 0;
+    width: 100%;
+    max-width: 100%;
+    padding-inline: 0 2px;
+  }
+
+  .segment-label {
+    font-size: 0.72rem;
+    white-space: nowrap;
+  }
+
+  .clear-input-btn {
+    width: 28px;
+    height: 28px;
+  }
+
+  /* Results summary + horizontal scrollable quick-filter chip rail */
+  .utility-strip {
+    margin-top: 10px;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 8px;
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  .results-summary {
+    font-size: 0.84rem;
+    min-width: 0;
+    max-width: 100%;
+    overflow-wrap: break-word;
+  }
+
+  .quick-filters {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    padding-bottom: 2px;
+    max-width: 100%;
+    gap: 7px;
+  }
+
+  .quick-filters::-webkit-scrollbar {
+    display: none;
+  }
+
+  .filter-chip {
+    flex-shrink: 0;
+    white-space: nowrap;
+    min-height: 36px;
+    padding: 6px 13px;
+    font-size: 0.82rem;
+  }
+
+  .reset-btn {
+    flex-shrink: 0;
+    white-space: nowrap;
+    min-height: 36px;
+    padding: 6px 10px;
+  }
+
+  /* Single-column job feed — minmax(0, 1fr) strictly constrains cards to viewport width! */
+  .workspace {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 12px 14px 24px;
+    gap: 0;
+    max-width: 100%;
+  }
+
+  .job-list {
+    gap: 9px;
+  }
+
+  .job-card {
+    padding: 13px 14px;
+    gap: 8px;
+  }
+
+  /* Remove desktop always-selected green highlight on mobile list */
+  .job-card.selected {
+    border-color: var(--border-light);
+    box-shadow: none;
+    background: var(--bg-surface);
+  }
+
+  .job-card:active {
+    background: #f4fbf6;
+    border-color: var(--gd-green);
+    transform: scale(0.992);
+  }
+
+  .card-chevron {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 20px;
+    height: 20px;
+    color: var(--ink-muted);
+    flex-shrink: 0;
+    margin-top: 2px;
+  }
+
+  html[dir="rtl"] .card-chevron {
+    transform: rotate(180deg);
+  }
+
+  /* Full-screen mobile detail sheet (width: 100% avoids scrollbar overlap) */
+  .job-detail-pane {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100vh;
+    height: 100dvh;
+    max-height: 100vh;
+    max-height: 100dvh;
+    border-radius: 0;
+    border: 0;
+    z-index: 60;
+    transform: translateY(100%);
+    opacity: 0;
+    pointer-events: none;
+    transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease;
+  }
+
+  .job-detail-pane.mobile-open {
+    transform: translateY(0);
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  .mobile-detail-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    min-height: 54px;
+    padding: 8px 14px;
+    padding-top: max(8px, env(safe-area-inset-top));
+    border-bottom: 1px solid var(--border-light);
+    background: var(--bg-surface);
+    flex-shrink: 0;
+  }
+
+  .mobile-back-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    min-height: 44px;
+    border: 0;
+    background: transparent;
+    color: var(--ink-primary);
+    font-size: 0.92rem;
+    font-weight: 700;
+    cursor: pointer;
+    padding: 4px 6px;
+    border-radius: 8px;
+    flex-shrink: 0;
+  }
+
+  .mobile-back-btn:active {
+    background: var(--bg-subtle);
+  }
+
+  .mobile-detail-company {
+    font-size: 0.82rem;
+    font-weight: 600;
+    color: var(--ink-muted);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    min-width: 0;
+  }
+
+  html[dir="ltr"] .back-arrow {
+    transform: rotate(180deg);
+  }
+
+  .detail-inner {
+    flex: 1;
+    min-height: 0;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .detail-header {
+    padding: 16px 16px 14px;
+  }
+
+  .detail-title {
+    font-size: 1.14rem;
+    margin-bottom: 10px;
+  }
+
+  .detail-badges {
+    margin-bottom: 8px;
+  }
+
+  /* Move primary/secondary CTAs to sticky thumb-zone bottom bar on mobile */
+  .detail-cta-row .btn-primary,
+  .detail-cta-row .btn-secondary {
+    display: none;
+  }
+
+  .detail-cta-row:empty {
+    display: none;
+  }
+
+  .detail-body {
+    padding: 16px 16px 24px;
+    gap: 18px;
+  }
+
+  .detail-facts {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  /* Prevent orphan half-width box when there are 3 fact items */
+  .fact-box:last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+  }
+
+  .fact-box {
+    padding: 9px 10px;
+    min-width: 0;
+  }
+
+  .fact-value {
+    font-size: 0.83rem;
+    overflow-wrap: anywhere;
+  }
+
+  .mobile-detail-footer {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 14px;
+    padding-bottom: max(12px, env(safe-area-inset-bottom));
+    border-top: 1px solid var(--border-light);
+    background: var(--bg-surface);
+    box-shadow: 0 -4px 16px rgba(24, 26, 31, 0.06);
+    flex-shrink: 0;
+  }
+
+  .mobile-detail-footer .btn-primary {
+    flex: 1;
+    min-height: 46px;
+    font-size: 0.88rem;
+    padding-inline: 12px;
+    white-space: nowrap;
+  }
+
+  .mobile-detail-footer .btn-secondary {
+    min-height: 46px;
+    padding-inline: 12px;
+    flex-shrink: 0;
+    white-space: nowrap;
+  }
+
+  /* CV Tailor & About Drawers — full viewport with 44px touch targets & no scrollbar overlap */
+  .cv-drawer,
+  .about-drawer {
+    width: 100%;
+    height: 100vh;
+    height: 100dvh;
+    max-height: 100dvh;
+  }
+
+  .drawer-header {
+    padding: 12px 16px;
+    padding-top: max(12px, env(safe-area-inset-top));
+  }
+
+  .drawer-close-btn {
+    width: 44px;
+    height: 44px;
+    font-size: 1.5rem;
+  }
+
+  .drawer-body {
+    padding: 14px 16px max(24px, env(safe-area-inset-bottom));
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .api-key-row {
     grid-template-columns: 1fr;
+  }
+
+  .cv-text-input,
+  .cv-model-select,
+  .cv-textarea {
+    font-size: 1rem;
+  }
+
+  .cv-text-input,
+  .cv-model-select {
+    height: 44px;
+  }
+
+  .api-key-input-wrap .cv-text-input {
+    padding-right: 46px;
+  }
+
+  .icon-inline-btn {
+    width: 40px;
+    height: 40px;
+    right: 3px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .cv-text-details summary {
+    min-height: 40px;
+    display: flex;
+    align-items: center;
+  }
+
+  .cv-run-btn {
+    height: 48px;
+    font-size: 0.94rem;
+  }
+
+  .report-score-card {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}
+
+@media (max-width: 640px) {
+  :root {
+    --header-h: 56px;
+  }
+
+  .event-pill {
+    display: none;
+  }
+
+  .header-inner,
+  .search-inner,
+  .workspace,
+  .footer-inner {
+    padding-inline: 12px;
+  }
+
+  .header-inner {
+    gap: 8px;
+  }
+
+  .brand {
+    gap: 8px;
+    min-width: 0;
+    flex: 1;
+  }
+
+  .brand-mark {
+    width: 32px;
+    height: 32px;
+    border-radius: 8px;
+  }
+
+  .brand-text {
+    min-width: 0;
+  }
+
+  .brand-title {
+    font-size: 0.9rem;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .brand-subtitle {
+    font-size: 0.7rem;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .header-actions {
+    gap: 6px;
+    flex-shrink: 0;
   }
 
   .about-nav-btn span {
@@ -1974,5 +2391,127 @@ a.proj-name:hover {
 
   .about-nav-btn {
     padding: 3px;
+    min-width: 38px;
+    min-height: 38px;
+    justify-content: center;
+  }
+
+  .lang-btn {
+    font-size: 0.75rem;
+    padding: 5px 9px;
+    min-height: 32px;
+  }
+
+  .other-role-item {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 3px;
+    padding: 10px 12px;
+  }
+
+  .footer-inner {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 12px;
+  }
+
+  .fingerprint-brand {
+    gap: 9px;
+  }
+
+  .fingerprint-icon {
+    width: 32px;
+    height: 32px;
+  }
+
+  .footer-avatar {
+    width: 34px;
+    height: 34px;
+  }
+
+  .footer-links {
+    gap: 6px;
+  }
+
+  .footer-link-pill,
+  .footer-about-btn {
+    min-height: 38px;
+    padding: 6px 11px;
+    font-size: 0.78rem;
+  }
+
+  .footer-about-btn {
+    flex: 1;
+    text-align: center;
+    justify-content: center;
+  }
+
+  .about-hero {
+    flex-direction: column;
+    text-align: center;
+    padding: 14px;
+  }
+
+  .proj-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .about-links-grid {
+    gap: 6px;
+  }
+
+  .about-social-link {
+    min-height: 40px;
+    font-size: 0.8rem;
+    padding: 6px 10px;
+  }
+}
+
+@media (max-width: 420px) {
+  .brand-subtitle {
+    display: none;
+  }
+
+  .search-bar {
+    gap: 6px;
+  }
+
+  .search-segment {
+    padding: 7px 10px;
+  }
+
+  .segment-select {
+    font-size: 0.85rem;
+  }
+
+  .about-stats-row {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 6px;
+  }
+
+  .about-stat-box {
+    padding: 8px 6px;
+  }
+
+  .about-stat-val {
+    font-size: 0.8rem;
+  }
+
+  .about-stat-lbl {
+    font-size: 0.68rem;
+  }
+}
+
+@media (max-width: 340px) {
+  .search-bar {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas:
+      "query"
+      "field"
+      "exp";
+  }
+
+  .detail-facts {
+    grid-template-columns: minmax(0, 1fr);
   }
 }
