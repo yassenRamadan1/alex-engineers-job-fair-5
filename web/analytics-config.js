@@ -6,7 +6,7 @@
    ========================================================================== */
 
 window.ANALYTICS_CONFIG = {
-  GA_MEASUREMENT_ID: "G-XXXXXXXXXX",
+  GA_MEASUREMENT_ID: "G-REVWVZ89X7",
   TRACK_LOCALHOST: false,
   DEBUG_MODE: false,
 };
