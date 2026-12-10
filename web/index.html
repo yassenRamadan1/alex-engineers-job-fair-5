@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>وظائف ملتقى سوق العمل الهندسي الخامس | نقابة المهندسين بالإسكندرية</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&family=Open+Sans:wght@400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Top Header (Glassdoor-style clean sticky navbar) -->
+  <header class="site-header">
+    <div class="header-inner">
+      <a href="#" class="brand" id="brandHome" aria-label="Home">
+        <span class="brand-mark" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="2" y="7" width="20" height="14" rx="2.5"></rect>
+            <path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"></path>
+            <path d="M2 13h20"></path>
+          </svg>
+        </span>
+        <span class="brand-text">
+          <span class="brand-title" data-i18n="brandTitle">وظائف الملتقى الهندسي 5</span>
+          <span class="brand-subtitle" data-i18n="brandSubtitle">نقابة المهندسين بالإسكندرية</span>
+        </span>
+      </a>
+
+      <div class="header-actions">
+        <div class="event-pill" title="11 December 2026">
+          <span class="event-dot" aria-hidden="true"></span>
+          <span data-i18n="eventDate">الجمعة 11 ديسمبر 2026</span>
+        </div>
+
+        <button type="button" id="openAboutNavBtn" class="about-nav-btn">
+          <img src="logos/creator_yassen.jpg" alt="Yassen Ramadan Hassan" class="about-nav-avatar" />
+          <span data-i18n="aboutNavBtn">عن المطوّر</span>
+        </button>
+
+        <div class="lang-switch" role="group" aria-label="Language switch">
+          <button type="button" class="lang-btn active" data-lang="ar" aria-pressed="true">العربية</button>
+          <button type="button" class="lang-btn" data-lang="en" aria-pressed="false">English</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Glassdoor-style Focused Search & Filter Bar -->
+  <section class="search-band" aria-label="Job filters">
+    <div class="search-inner">
+      <div class="search-bar">
+        <!-- Engineering Field Select -->
+        <div class="search-segment segment-field">
+          <label for="fieldSelect" class="segment-label">
+            <svg class="seg-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 2L2 7l10 5 10-5-10-5z"></path>
+              <path d="M2 17l10 5 10-5"></path>
+              <path d="M2 12l10 5 10-5"></path>
+            </svg>
+            <span data-i18n="fieldLabel">المجال الهندسي</span>
+          </label>
+          <div class="select-wrap">
+            <select id="fieldSelect" class="segment-select"></select>
+          </div>
+        </div>
+
+        <span class="segment-divider" aria-hidden="true"></span>
+
+        <!-- Years of Experience Select -->
+        <div class="search-segment segment-exp">
+          <label for="expSelect" class="segment-label">
+            <svg class="seg-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="10"></circle>
+              <polyline points="12 6 12 12 16 14"></polyline>
+            </svg>
+            <span data-i18n="expLabel">سنوات الخبرة</span>
+          </label>
+          <div class="select-wrap">
+            <select id="expSelect" class="segment-select"></select>
+          </div>
+        </div>
+
+        <span class="segment-divider" aria-hidden="true"></span>
+
+        <!-- Keyword / Company Search -->
+        <div class="search-segment segment-query">
+          <label for="searchInput" class="segment-label">
+            <svg class="seg-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="11" cy="11" r="8"></circle>
+              <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+            </svg>
+            <span data-i18n="searchLabel">بحث بالمسمى أو الشركة</span>
+          </label>
+          <div class="input-wrap">
+            <input
+              type="text"
+              id="searchInput"
+              class="segment-input"
+              autocomplete="off"
+              placeholder="مثال: BIM، كهرباء، تبارك، KAHRABA..."
+            />
+            <button type="button" id="clearSearchBtn" class="clear-input-btn hidden" aria-label="Clear search">×</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Compact Utility & Quick-Filter Strip -->
+      <div class="utility-strip">
+        <div class="results-summary" id="resultsSummary" aria-live="polite"></div>
+
+        <div class="quick-filters">
+          <button type="button" class="filter-chip hidden" id="chipExactExp" aria-pressed="false">
+            <span class="chip-check" aria-hidden="true">✓</span>
+            <span data-i18n="chipExactExp">خبرة محددة فقط</span>
+          </button>
+          <button type="button" class="filter-chip" id="chipInternships" aria-pressed="false">
+            <span class="chip-check" aria-hidden="true">✓</span>
+            <span data-i18n="chipInternships">تدريب طلاب</span>
+          </button>
+          <button type="button" class="filter-chip" id="chipShortlisted" aria-pressed="false">
+            <span class="chip-check" aria-hidden="true">✓</span>
+            <span data-i18n="chipShortlisted">Shortlisted</span>
+          </button>
+          <button type="button" class="reset-btn hidden" id="resetFiltersBtn" data-i18n="resetFilters">مسح الفلاتر</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Glassdoor Split-Pane Workspace -->
+  <main class="workspace">
+    <!-- Start Column: Job Feed List -->
+    <section class="job-list-pane" aria-label="Job results">
+      <div id="jobList" class="job-list" role="listbox" aria-label="Matching positions"></div>
+      <div id="emptyState" class="empty-state hidden">
+        <div class="empty-icon" aria-hidden="true">
+          <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="11" cy="11" r="8"></circle>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+          </svg>
+        </div>
+        <h2 class="empty-title" data-i18n="emptyTitle">لا توجد وظائف مطابقة لهذا الاختيار</h2>
+        <p class="empty-desc" id="emptyDesc" data-i18n="emptyDesc">جرّب توسيع سنوات الخبرة أو اختيار مجال آخر أو إزالة كلمة البحث.</p>
+        <button type="button" class="btn-primary" id="emptyResetBtn" data-i18n="emptyReset">عرض جميع الوظائف</button>
+      </div>
+    </section>
+
+    <!-- End Column: Sticky Job & Company Detail Panel -->
+    <aside class="job-detail-pane" id="detailPane" aria-label="Position details">
+      <div class="mobile-detail-bar">
+        <button type="button" class="mobile-back-btn" id="mobileBackBtn">
+          <svg class="back-arrow" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="5" y1="12" x2="19" y2="12"></line>
+            <polyline points="12 5 19 12 12 19"></polyline>
+          </svg>
+          <span data-i18n="backToJobs">العودة للوظائف</span>
+        </button>
+      </div>
+      <div id="jobDetailContent" class="detail-inner"></div>
+    </aside>
+  </main>
+
+  <!-- Creator Fingerprint Footer -->
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div class="fingerprint-brand">
+        <span class="fingerprint-icon" aria-hidden="true" title="Creator Fingerprint">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 10a2 2 0 0 0-2 2c0 1.02-.1 2.51-.26 4"></path>
+            <path d="M14 13.12c0 2.38 0 6.38-1 8.88"></path>
+            <path d="M17.29 21.02c.12-.6.43-2.3.5-3.02"></path>
+            <path d="M2 12a10 10 0 0 1 18-6"></path>
+            <path d="M2 16h.01"></path>
+            <path d="M21.8 16c.2-2 .131-5.354 0-6"></path>
+            <path d="M5 19.5C5.5 18 6 15 6 12a6 6 0 0 1 .34-2"></path>
+            <path d="M8.65 22c.21-.66.45-1.32.57-2"></path>
+            <path d="M9 6.8a6 6 0 0 1 9 5.2v2"></path>
+          </svg>
+        </span>
+        <img src="logos/creator_yassen.jpg" alt="Yassen Ramadan Hassan" class="footer-avatar" />
+        <div class="fingerprint-copy">
+          <div class="fingerprint-line">
+            <span class="fingerprint-prefix" data-i18n="footerCraftedBy">صُمّم وطُوّر ببصمة</span>
+            <button type="button" id="openAboutFooterNameBtn" class="fingerprint-name-btn" data-i18n="creatorName">ياسين رمضان حسن</button>
+          </div>
+          <div class="fingerprint-role" data-i18n="creatorTaglineShort">مهندس برمجيات — Android &amp; Flutter وأنظمة IT</div>
+        </div>
+      </div>
+
+      <div class="footer-links">
+        <a href="https://www.linkedin.com/in/yassen-ramadan-hassan/" target="_blank" rel="noopener noreferrer" class="footer-link-pill">LinkedIn</a>
+        <a href="https://github.com/yassenRamadan1" target="_blank" rel="noopener noreferrer" class="footer-link-pill">GitHub</a>
+        <a href="https://yassen-ramadan1-github-io.vercel.app" target="_blank" rel="noopener noreferrer" class="footer-link-pill" data-i18n="linkPortfolio">Portfolio</a>
+        <a href="mailto:yassenr.hassan@gmail.com" class="footer-link-pill" dir="ltr">yassenr.hassan@gmail.com</a>
+        <button type="button" id="openAboutFooterBtn" class="footer-about-btn" data-i18n="footerFullAbout">عن المطوّر</button>
+      </div>
+    </div>
+  </footer>
+
+  <!-- About Creator Slide-Over Drawer -->
+  <div id="aboutDrawerBackdrop" class="drawer-backdrop hidden" aria-hidden="true"></div>
+  <aside
+    id="aboutDrawer"
+    class="cv-drawer about-drawer hidden"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="aboutDrawerTitle"
+  >
+    <div class="drawer-header">
+      <div class="drawer-title-group">
+        <div class="about-header-eyebrow">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 10a2 2 0 0 0-2 2c0 1.02-.1 2.51-.26 4"></path>
+            <path d="M14 13.12c0 2.38 0 6.38-1 8.88"></path>
+            <path d="M2 12a10 10 0 0 1 18-6"></path>
+            <path d="M9 6.8a6 6 0 0 1 9 5.2v2"></path>
+          </svg>
+          <span data-i18n="aboutEyebrow">بصمة المطوّر</span>
+        </div>
+        <h2 id="aboutDrawerTitle" class="drawer-title" data-i18n="aboutDrawerTitle">عن ياسين رمضان حسن</h2>
+      </div>
+      <button type="button" id="closeAboutDrawerBtn" class="drawer-close-btn" aria-label="Close">×</button>
+    </div>
+
+    <div class="drawer-body" id="aboutDrawerBody"></div>
+  </aside>
+
+  <!-- CV Tailor Slide-Over Drawer -->
+  <div id="cvDrawerBackdrop" class="drawer-backdrop hidden" aria-hidden="true"></div>
+  <aside
+    id="cvDrawer"
+    class="cv-drawer hidden"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="cvDrawerTitle"
+  >
+    <div class="drawer-header">
+      <div class="drawer-title-group">
+        <h2 id="cvDrawerTitle" class="drawer-title" data-i18n="cvDrawerTitle">طوّر الـ CV ليناسب الوظيفة</h2>
+        <p class="drawer-sub" data-i18n="cvDrawerSub">تحليل ذكي عبر OCR + Google Gemini لمطابقة سيرتك الذاتية مع هذه الوظيفة</p>
+      </div>
+      <button type="button" id="closeCvDrawerBtn" class="drawer-close-btn" aria-label="Close">×</button>
+    </div>
+
+    <div class="drawer-body" id="cvDrawerBody">
+      <!-- Target Company & Position Summary -->
+      <div id="cvTargetCard" class="cv-target-card"></div>
+
+      <!-- Step 1: Google API Key -->
+      <div class="cv-step-box">
+        <div class="cv-step-head">
+          <span class="cv-step-num">1</span>
+          <label for="geminiApiKeyInput" class="cv-step-label" data-i18n="cvApiKeyLabel">مفتاح Google Gemini API</label>
+          <a
+            href="https://aistudio.google.com/apikey"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="cv-helper-link"
+            data-i18n="cvGetApiKey"
+          >احصل على مفتاح مجاني ↗</a>
+        </div>
+
+        <div class="api-key-row">
+          <div class="api-key-input-wrap">
+            <input
+              type="password"
+              id="geminiApiKeyInput"
+              class="cv-text-input"
+              dir="ltr"
+              autocomplete="off"
+              placeholder="AIzaSy..."
+            />
+            <button type="button" id="toggleApiKeyBtn" class="icon-inline-btn" aria-label="Show or hide key">👁</button>
+          </div>
+
+          <select id="geminiModelSelect" class="cv-model-select" dir="ltr" aria-label="Gemini model">
+            <option value="gemini-2.5-flash" selected>gemini-2.5-flash</option>
+            <option value="gemini-2.5-pro">gemini-2.5-pro</option>
+            <option value="gemini-2.0-flash">gemini-2.0-flash</option>
+            <option value="gemini-2.5-flash-lite">gemini-2.5-flash-lite</option>
+          </select>
+        </div>
+
+        <label class="remember-key-row">
+          <input type="checkbox" id="rememberApiKeyCheck" checked />
+          <span data-i18n="cvRememberKey">حفظ المفتاح محليًا في هذا المتصفح فقط (لا يُخزّن على أي خادم)</span>
+        </label>
+      </div>
+
+      <!-- Step 2: Upload CV (OCR) or Paste Text -->
+      <div class="cv-step-box">
+        <div class="cv-step-head">
+          <span class="cv-step-num">2</span>
+          <span class="cv-step-label" data-i18n="cvUploadLabel">ارفع سيرتك الذاتية (PDF / صورة / DOCX)</span>
+        </div>
+
+        <label for="cvFileInput" id="cvDropzone" class="cv-dropzone">
+          <input
+            type="file"
+            id="cvFileInput"
+            class="sr-only"
+            accept=".pdf,.png,.jpg,.jpeg,.webp,.docx,.txt"
+          />
+          <svg class="dropzone-icon" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+            <polyline points="17 8 12 3 7 8"></polyline>
+            <line x1="12" y1="3" x2="12" y2="15"></line>
+          </svg>
+          <span class="dropzone-main" data-i18n="cvDropzoneMain">اختر ملف الـ CV أو اسحبه هنا</span>
+          <span class="dropzone-hint" data-i18n="cvDropzoneHint">يدعم PDF (النصي والممسوح ضوئيًا عبر RapidOCR) وPNG/JPG وDOCX</span>
+        </label>
+
+        <div id="ocrStatusBar" class="ocr-status hidden"></div>
+
+        <details id="cvTextDetails" class="cv-text-details">
+          <summary data-i18n="cvViewEditText">عرض / تعديل نص الـ CV المستخرج (أو اللصق مباشرة)</summary>
+          <textarea
+            id="cvTextArea"
+            class="cv-textarea"
+            rows="6"
+            dir="auto"
+            placeholder="سيظهر هنا النص المستخرج من سيرتك الذاتية عبر OCR، أو يمكنك لصق النص مباشرة..."
+          ></textarea>
+        </details>
+      </div>
+
+      <!-- Action Button + Error Box -->
+      <div class="cv-action-row">
+        <button type="button" id="runCvTailorBtn" class="btn-primary cv-run-btn">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 2l2.4 7.4H22l-6.2 4.5 2.4 7.4L12 16.8l-6.2 4.5 2.4-7.4L2 9.4h7.6z"></path>
+          </svg>
+          <span id="runCvTailorLabel" data-i18n="cvAnalyzeBtn">تحليل الـ CV واقتراح التعديلات</span>
+        </button>
+      </div>
+
+      <div id="cvErrorBox" class="cv-error-box hidden" role="alert"></div>
+
+      <!-- Loading Skeleton -->
+      <div id="cvLoadingBox" class="cv-loading-box hidden">
+        <span class="cv-spinner" aria-hidden="true"></span>
+        <span id="cvLoadingText" data-i18n="cvAnalyzing">جارٍ تحليل سيرتك الذاتية ومقارنتها بمتطلبات الوظيفة...</span>
+      </div>
+
+      <!-- Structured Advice Output -->
+      <div id="cvReportContainer" class="cv-report hidden"></div>
+    </div>
+  </aside>
+
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
