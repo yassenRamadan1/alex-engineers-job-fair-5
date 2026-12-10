@@ -53,6 +53,24 @@ python -m venv .venv
 
 ---
 
+## Google Analytics 4 (GA4) Setup
+
+Custom GA4 event tracking is pre-wired in `web/analytics.js` and configured in `web/analytics-config.js`:
+
+1. Create a **Web Data Stream** at https://analytics.google.com/ for `https://yassenramadan1.github.io/alex-engineers-job-fair-5/`.
+2. Open `web/analytics-config.js` and replace `"G-XXXXXXXXXX"` with your Measurement ID (e.g. `"G-ABC123DEF4"`).
+3. Commit and push to `main` — GitHub Pages deploys automatically in ~15 seconds.
+
+**Tracked Custom Events** (privacy-safe — never logs CV text or API keys):
+- `filter_field`, `filter_experience`, `search_jobs`, `filter_chip_toggle`, `filters_reset`
+- `job_select`, `company_portal_click`
+- `cv_tailor_open`, `cv_upload`, `cv_tailor_run`, `cv_tailor_success`, `cv_tailor_error`, `cv_rewrite_copy`
+- `language_switch`, `about_open`, `creator_link_click`
+
+Tip: Append `?ga_debug=1` to the URL to preview live `[GA4]` event logs in your browser DevTools console.
+
+---
+
 ## Crafted By
 
 **Yassen Ramadan Hassan** — Software Engineer (Android, Flutter & IT Systems)

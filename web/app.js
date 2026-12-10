@@ -11,6 +11,12 @@
     return;
   }
 
+  const Analytics = window.JobFairAnalytics || {
+    track: () => {},
+    setUserProps: () => {},
+  };
+  let searchTrackTimer = null;
+
   const I18N = {
     ar: {
       pageTitle: "وظائف ملتقى سوق العمل الهندسي الخامس | نقابة المهندسين بالإسكندرية",
@@ -886,8 +892,11 @@
     btn.addEventListener("click", () => {
       const nextLang = btn.dataset.lang;
       if (nextLang !== state.lang) {
+        const prevLang = state.lang;
         state.lang = nextLang;
         localStorage.setItem("jobfair_lang", nextLang);
+        Analytics.setUserProps({ app_language: nextLang });
+        Analytics.track("language_switch", { from_lang: prevLang, to_lang: nextLang });
         applyLanguage();
       }
     });
@@ -903,6 +912,12 @@
     state.field = el.fieldSelect.value;
     state.selectedId = null;
     render();
+    Analytics.track("filter_field", {
+      field_id: state.field,
+      field_label: state.field === "all" ? "All" : getFieldLabel(state.field),
+      result_count: lastResults.length,
+      lang: state.lang,
+    });
   });
 
   el.expSelect.addEventListener("change", () => {
@@ -914,12 +929,28 @@
       el.chipInternships.setAttribute("aria-pressed", "false");
     }
     render();
+    Analytics.track("filter_experience", {
+      exp_value: state.exp,
+      result_count: lastResults.length,
+      lang: state.lang,
+    });
   });
 
   el.searchInput.addEventListener("input", () => {
     state.query = el.searchInput.value;
     state.selectedId = null;
     render();
+    clearTimeout(searchTrackTimer);
+    const term = state.query.trim();
+    if (term.length >= 2) {
+      searchTrackTimer = setTimeout(() => {
+        Analytics.track("search_jobs", {
+          search_term: term,
+          result_count: lastResults.length,
+          lang: state.lang,
+        });
+      }, 900);
+    }
   });
 
   el.clearSearchBtn.addEventListener("click", () => {
@@ -930,22 +961,33 @@
     render();
   });
 
-  function bindToggleChip(chipEl, stateKey) {
+  function bindToggleChip(chipEl, stateKey, analyticsChipName) {
     chipEl.addEventListener("click", () => {
       state[stateKey] = !state[stateKey];
       state.selectedId = null;
       chipEl.classList.toggle("active", state[stateKey]);
       chipEl.setAttribute("aria-pressed", String(state[stateKey]));
       render();
+      Analytics.track("filter_chip_toggle", {
+        chip_name: analyticsChipName,
+        enabled: state[stateKey],
+        result_count: lastResults.length,
+      });
     });
   }
 
-  bindToggleChip(el.chipExactExp, "exactExpOnly");
-  bindToggleChip(el.chipInternships, "internshipsOnly");
-  bindToggleChip(el.chipShortlisted, "shortlistedOnly");
+  bindToggleChip(el.chipExactExp, "exactExpOnly", "exact_experience");
+  bindToggleChip(el.chipInternships, "internshipsOnly", "internships");
+  bindToggleChip(el.chipShortlisted, "shortlistedOnly", "shortlisted");
 
-  el.resetFiltersBtn.addEventListener("click", resetAllFilters);
-  el.emptyResetBtn.addEventListener("click", resetAllFilters);
+  el.resetFiltersBtn.addEventListener("click", () => {
+    resetAllFilters();
+    Analytics.track("filters_reset", { trigger: "utility_bar" });
+  });
+  el.emptyResetBtn.addEventListener("click", () => {
+    resetAllFilters();
+    Analytics.track("filters_reset", { trigger: "empty_state" });
+  });
   el.mobileBackBtn.addEventListener("click", closeMobileDetail);
 
   // Select job card in list
@@ -957,12 +999,36 @@
     renderJobList(lastResults);
     renderDetail(lastResults);
     openMobileDetail();
+    const selected = lastResults.find((r) => r.pos.id === posId);
+    if (selected) {
+      Analytics.track("job_select", {
+        position_id: selected.pos.id,
+        position_title: selected.pos.title,
+        company_name: selected.comp.name,
+        partner_tier: selected.comp.partner_tier,
+        exp_match: selected.expMatch,
+        source: "list",
+      });
+    }
   });
 
-  // Jump to another role OR open CV Tailor drawer from detail pane
+  // Jump to another role, track portal clicks, OR open CV Tailor drawer from detail pane
   el.jobDetailContent.addEventListener("click", (e) => {
     if (e.target.closest("#openCvTailorBtn")) {
       openCvDrawer();
+      return;
+    }
+    const portalLink = e.target.closest("a.btn-secondary");
+    if (portalLink) {
+      const active = getActiveEntry();
+      if (active) {
+        Analytics.track("company_portal_click", {
+          company_name: active.comp.name,
+          partner_tier: active.comp.partner_tier,
+          position_title: active.pos.title,
+          url: active.comp.source_url,
+        });
+      }
       return;
     }
     const item = e.target.closest("[data-jump-pos]");
@@ -987,6 +1053,16 @@
     }
     state.selectedId = targetId;
     render();
+    const selected = lastResults.find((r) => r.pos.id === targetId);
+    if (selected) {
+      Analytics.track("job_select", {
+        position_id: selected.pos.id,
+        position_title: selected.pos.title,
+        company_name: selected.comp.name,
+        partner_tier: selected.comp.partner_tier,
+        source: "other_roles",
+      });
+    }
     const activeCard = el.jobList.querySelector(`.job-card[data-pos-id="${targetId}"]`);
     if (activeCard) {
       activeCard.scrollIntoView({ block: "nearest", behavior: "smooth" });
@@ -1221,6 +1297,11 @@
     el.cvDrawerBackdrop.classList.remove("hidden");
     el.cvDrawer.classList.remove("hidden");
     document.body.style.overflow = "hidden";
+    Analytics.track("cv_tailor_open", {
+      position_title: active.pos.title,
+      company_name: active.comp.name,
+      lang: state.lang,
+    });
   }
 
   function closeCvDrawer() {
@@ -1394,6 +1475,11 @@ ${langInstruction}`;
           el.ocrStatusBar.classList.remove("loading");
           el.ocrStatusBar.textContent = t("cvExtractedOk")(json);
           extractedLocally = true;
+          Analytics.track("cv_upload", {
+            file_ext: (file.name.split(".").pop() || "").toLowerCase(),
+            method: json.method || "local_ocr",
+            char_count: json.char_count || 0,
+          });
         }
       } catch (localErr) {
         if (localErr && localErr.message && !String(localErr.message).includes("Failed to fetch")) {
@@ -1432,6 +1518,10 @@ ${langInstruction}`;
           state.cvFileMeta = { filename: file.name, isStaticFallback: true };
           el.ocrStatusBar.classList.remove("loading");
           el.ocrStatusBar.textContent = t("cvAttachedStaticOk")(file.name);
+          Analytics.track("cv_upload", {
+            file_ext: ext,
+            method: "inline_gemini",
+          });
         } else {
           throw new Error(t("cvErrBackendOffline"));
         }
@@ -1515,6 +1605,13 @@ ${langInstruction}`;
       }
 
       if (!advice) {
+        Analytics.track("cv_tailor_run", {
+          model,
+          position_title: active.pos.title,
+          company_name: active.comp.name,
+          lang: state.lang,
+          mode: "direct_gemini",
+        });
         advice = await callGeminiDirectly(
           apiKey,
           model,
@@ -1524,14 +1621,32 @@ ${langInstruction}`;
           active.pos,
           active.comp
         );
+      } else {
+        Analytics.track("cv_tailor_run", {
+          model,
+          position_title: active.pos.title,
+          company_name: active.comp.name,
+          lang: state.lang,
+          mode: "local_backend",
+        });
       }
 
       const cacheKey = `${active.pos.id}_${state.lang}`;
       state.cvReportsByPosId[cacheKey] = advice;
       renderCvReport(advice);
       el.cvReportContainer.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      Analytics.track("cv_tailor_success", {
+        model,
+        position_title: active.pos.title,
+        company_name: active.comp.name,
+        fit_score: Number(advice?.fit_score) || 0,
+        lang: state.lang,
+      });
     } catch (err) {
       showCvError(err.message || String(err));
+      Analytics.track("cv_tailor_error", {
+        lang: state.lang,
+      });
     } finally {
       el.runCvTailorBtn.disabled = false;
       el.cvLoadingBox.classList.add("hidden");
@@ -1594,6 +1709,12 @@ ${langInstruction}`;
     if (!txtEl) return;
     navigator.clipboard?.writeText(txtEl.textContent || "").then(() => {
       btn.textContent = t("reportCopied");
+      const active = getActiveEntry();
+      Analytics.track("cv_rewrite_copy", {
+        section_idx: Number(idx),
+        position_title: active?.pos?.title || "",
+        company_name: active?.comp?.name || "",
+      });
       setTimeout(() => {
         btn.textContent = t("reportCopy");
       }, 1500);
@@ -1986,13 +2107,13 @@ ${langInstruction}`;
           <h4 class="report-block-title">${escapeHtml(p.linksTitle)}</h4>
         </div>
         <div class="about-links-grid">
-          <a href="${CREATOR_PROFILE.linkedin}" target="_blank" rel="noopener noreferrer" class="about-social-link primary-link">LinkedIn ↗</a>
-          <a href="${CREATOR_PROFILE.github}" target="_blank" rel="noopener noreferrer" class="about-social-link">GitHub ↗</a>
-          <a href="${CREATOR_PROFILE.portfolio}" target="_blank" rel="noopener noreferrer" class="about-social-link">${escapeHtml(t("linkPortfolio"))} ↗</a>
-          <a href="${CREATOR_PROFILE.aayChart}" target="_blank" rel="noopener noreferrer" class="about-social-link">AAY-Chart ★ ↗</a>
-          <a href="mailto:${CREATOR_PROFILE.email}" class="about-social-link" dir="ltr">${CREATOR_PROFILE.email}</a>
+          <a href="${CREATOR_PROFILE.linkedin}" target="_blank" rel="noopener noreferrer" class="about-social-link primary-link" data-creator-link="linkedin" data-placement="about_drawer">LinkedIn ↗</a>
+          <a href="${CREATOR_PROFILE.github}" target="_blank" rel="noopener noreferrer" class="about-social-link" data-creator-link="github" data-placement="about_drawer">GitHub ↗</a>
+          <a href="${CREATOR_PROFILE.portfolio}" target="_blank" rel="noopener noreferrer" class="about-social-link" data-creator-link="portfolio" data-placement="about_drawer">${escapeHtml(t("linkPortfolio"))} ↗</a>
+          <a href="${CREATOR_PROFILE.aayChart}" target="_blank" rel="noopener noreferrer" class="about-social-link" data-creator-link="aay_chart" data-placement="about_drawer">AAY-Chart ★ ↗</a>
+          <a href="mailto:${CREATOR_PROFILE.email}" class="about-social-link" dir="ltr" data-creator-link="email" data-placement="about_drawer">${CREATOR_PROFILE.email}</a>
           <button type="button" id="copyCreatorEmailBtn" class="about-social-link">${escapeHtml(p.copyEmail)}</button>
-          <a href="${CREATOR_PROFILE.whatsapp}" target="_blank" rel="noopener noreferrer" class="about-social-link" dir="ltr">WhatsApp: ${CREATOR_PROFILE.phone}</a>
+          <a href="${CREATOR_PROFILE.whatsapp}" target="_blank" rel="noopener noreferrer" class="about-social-link" dir="ltr" data-creator-link="whatsapp" data-placement="about_drawer">WhatsApp: ${CREATOR_PROFILE.phone}</a>
         </div>
       </div>
 
@@ -2093,11 +2214,12 @@ ${langInstruction}`;
     el.aboutDrawerBody.scrollTop = 0;
   }
 
-  function openAboutDrawer() {
+  function openAboutDrawer(trigger = "unknown") {
     renderAboutDrawer();
     el.aboutDrawerBackdrop.classList.remove("hidden");
     el.aboutDrawer.classList.remove("hidden");
     document.body.style.overflow = "hidden";
+    Analytics.track("about_open", { trigger, lang: state.lang });
   }
 
   function closeAboutDrawer() {
@@ -2111,11 +2233,27 @@ ${langInstruction}`;
     }
   }
 
-  [el.openAboutNavBtn, el.openAboutFooterBtn, el.openAboutFooterNameBtn].forEach((btn) => {
-    if (btn) btn.addEventListener("click", openAboutDrawer);
-  });
+  if (el.openAboutNavBtn) {
+    el.openAboutNavBtn.addEventListener("click", () => openAboutDrawer("navbar"));
+  }
+  if (el.openAboutFooterBtn) {
+    el.openAboutFooterBtn.addEventListener("click", () => openAboutDrawer("footer_btn"));
+  }
+  if (el.openAboutFooterNameBtn) {
+    el.openAboutFooterNameBtn.addEventListener("click", () => openAboutDrawer("footer_name"));
+  }
   el.closeAboutDrawerBtn.addEventListener("click", closeAboutDrawer);
   el.aboutDrawerBackdrop.addEventListener("click", closeAboutDrawer);
+
+  // Track creator link clicks in footer & about drawer
+  document.addEventListener("click", (e) => {
+    const link = e.target.closest("[data-creator-link]");
+    if (!link) return;
+    Analytics.track("creator_link_click", {
+      link_name: link.getAttribute("data-creator-link"),
+      placement: link.getAttribute("data-placement") || "unknown",
+    });
+  });
 
   el.aboutDrawerBody.addEventListener("click", (e) => {
     const btn = e.target.closest("#copyCreatorEmailBtn");
@@ -2123,12 +2261,17 @@ ${langInstruction}`;
     navigator.clipboard?.writeText(CREATOR_PROFILE.email).then(() => {
       const p = CREATOR_PROFILE[state.lang];
       btn.textContent = p.copiedEmail;
+      Analytics.track("creator_link_click", {
+        link_name: "copy_email",
+        placement: "about_drawer",
+      });
       setTimeout(() => {
         btn.textContent = p.copyEmail;
       }, 1600);
     });
   });
 
-  // Initialize Arabic-first UI
+  // Initialize Arabic-first UI & record initial language preference
+  Analytics.setUserProps({ app_language: state.lang });
   applyLanguage();
 })();
